@@ -40,6 +40,32 @@ The goal is to develop a system that can recognize hand gestures from visual inp
 
 ## Overview
 
+### Implemented application: ThumbScan
+
+The current Flask entrypoint, `webapp/app.py`, implements a two-stage thumbs-up recognition pipeline. A hand detector localizes hands and provides rough gesture information; a YOLOv8 classifier rechecks padded crops. Non-thumbs-up detector labels can suppress classifier false positives. The default classification confidence is 0.80. The deployed label is Thumbs Up; this is not the three-class Kenny Gesture Lab application.
+
+| Environment variable | Default checkpoint |
+|---|---|
+| YOLO_CLASSIFIER | models/thumbs_up_classifier.pt |
+| YOLO_TEACHER | models/teacher_haGRID_yolo26n.pt |
+| YOLO_MODEL | models/thumbs_up_best.pt |
+
+The application includes alternative checkpoint paths. Use trusted weights and verify the selected model before evaluation.
+
+```mermaid
+flowchart LR
+ A[Camera or image] --> B[Hand detector]
+ B --> C[Padded hand crops]
+ C --> D[YOLOv8 classifier]
+ D --> E[Confidence and gesture filtering]
+ E --> F[Thumbs-up result]
+```
+
+Run from the repository root after installing dependencies: `python webapp/app.py`. The supplied Bash launcher specifically expects `.venv/bin/python` and suggests Python 3.12; it invokes the same entrypoint. Check the actual terminal URL. No fresh accuracy or latency measurements are claimed.
+
+[Author portfolio](https://johnpatrick1518-chi.vercel.app)
+
+
 Hand gestures are a natural way for people to interact with computers without relying entirely on a keyboard, mouse, or touchscreen. Through computer vision, a camera can capture hand movements and allow a machine-learning model to identify visual patterns associated with different gestures.
 
 **Kenny YOLOv8 Hand Gesture Recognition** is a project focused on exploring this approach using modern computer vision tools.
